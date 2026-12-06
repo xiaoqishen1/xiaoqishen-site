@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0a">
+  <meta name="description" content="小七神 · 资源分享">
+  <title>小七神 · 资源分享</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a09;
+      --card: rgba(20, 22, 20, 0.94);
+      --gold: #f4d98c;
+      --gold-light: #fff0b9;
+      --gold-dark: #b98735;
+      --text: #f7f3e8;
+      --muted: #a5a79f;
+      --line: rgba(244, 217, 140, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 8%, rgba(192, 145, 52, 0.12), transparent 30%),
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, 72px 72px, 72px 72px, auto;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .page {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      padding: 62px 24px 46px;
+      text-align: center;
+    }
+
+    .music-button {
+      position: absolute;
+      top: 54px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px 11px 12px;
+      color: #d7d7ce;
+      background: rgba(24, 27, 24, 0.8);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .music-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: var(--gold);
+      border: 1px solid var(--line);
+      border-radius: 50%;
+    }
+
+    .music-button.playing .music-icon { animation: pulse 1.6s ease-in-out infinite; }
+
+    .avatar-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      margin: 0 auto 30px;
+    }
+
+    .avatar-wrap::before {
+      position: absolute;
+      inset: -48px;
+      content: "";
+      background: radial-gradient(circle, rgba(241, 199, 94, 0.28), transparent 66%);
+      filter: blur(8px);
+    }
+
+    .avatar {
+      position: relative;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      overflow: hidden;
+      color: var(--gold-light);
+      background:
+        radial-gradient(circle at 50% 30%, rgba(244, 217, 140, 0.16), transparent 42%),
+        linear-gradient(145deg, #24271f, #090a09 68%);
+      border: 4px solid #e6c574;
+      border-radius: 50%;
+      box-shadow: 0 0 0 7px rgba(244, 217, 140, 0.08), 0 12px 40px rgba(0,0,0,0.6);
+    }
+
+    .avatar img {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
+    }
+
+    .avatar span {
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 72px;
+      text-shadow: 0 0 24px rgba(244, 217, 140, 0.4);
+      transform: translateY(-3px);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(28px, 7vw, 36px);
+      font-weight: 600;
+      letter-spacing: 5px;
+    }
+
+    .subtitle {
+      margin: 15px 0 38px;
+      color: #8e928a;
+      font-size: 17px;
+      letter-spacing: 12px;
+      text-indent: 12px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: #a5a69f;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #36d49a;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(54, 212, 154, 0.7);
+    }
+
+    .divider { color: #4c504a; margin: 0 4px; }
+
+    main { padding: 0 20px calc(34px + env(safe-area-inset-bottom)); }
+
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding: 12px 15px;
+      overflow: hidden;
+      color: #ef7c7c;
+      background: rgba(48, 22, 27, 0.72);
+      border: 1px solid rgba(230, 91, 102, 0.3);
+      border-radius: 18px;
+    }
+
+    .notice-label {
+      flex: none;
+      padding: 5px 12px;
+      color: #ff9999;
+      background: rgba(211, 74, 87, 0.13);
+      border: 1px solid rgba(239, 124, 124, 0.45);
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .notice-window { overflow: hidden; white-space: nowrap; }
+    .notice-text {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 14px;
+      animation: scroll 15s linear infinite;
+    }
+
+    .card {
+      margin-bottom: 24px;
+      padding: 30px 24px;
+      background: linear-gradient(145deg, rgba(28, 30, 26, 0.96), var(--card));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: inset 0 1px rgba(255,255,255,0.025), 0 16px 40px rgba(0,0,0,0.22);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 0 28px;
+      color: #f4e6b7;
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: 2px;
+    }
+
+    .card-title svg { color: var(--gold); }
+    .dot-separator { color: #8f7745; }
+
+    .store-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .icon-box {
+      display: grid;
+      flex: none;
+      width: 82px;
+      height: 82px;
+      place-items: center;
+      color: var(--gold);
+      background: rgba(244, 217, 140, 0.045);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+    }
+
+    .gold-button {
+      flex: 1;
+      min-height: 64px;
+      padding: 14px 20px;
+      color: #3d2b0c;
+      background: linear-gradient(180deg, #fff0b5 0%, #e8c56b 58%, #c99b43 100%);
+      border: 0;
+      border-radius: 20px;
+      box-shadow: inset 0 1px rgba(255,255,255,0.7), 0 8px 20px rgba(206,160,65,0.12);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .gold-button:active { transform: scale(0.98); filter: brightness(0.94); }
+
+    .card-note {
+      margin: 24px 0 0;
+      color: #c8b27c;
+      font-size: 14px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .download-title { justify-content: flex-start; margin-bottom: 20px; }
+
+    .download-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      background: rgba(255,255,255,0.018);
+      border: 1px solid rgba(244, 217, 140, 0.14);
+      border-radius: 22px;
+    }
+
+    .download-item .icon-box {
+      width: 58px;
+      height: 58px;
+      color: #ff8c3b;
+      border-color: rgba(255, 140, 59, 0.2);
+      border-radius: 18px;
+    }
+
+    .download-info { flex: 1; min-width: 0; }
+    .download-name { margin: 0 0 5px; font-size: 18px; }
+    .download-desc { margin: 0; color: var(--muted); font-size: 13px; }
+    .download-button { flex: none; min-height: 46px; padding: 9px 23px; font-size: 17px; border-radius: 15px; }
+
+    footer {
+      padding: 10px 0 4px;
+      color: #676c64;
+      font-size: 13px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 10;
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      left: 50%;
+      max-width: calc(100% - 40px);
+      padding: 12px 20px;
+      color: #fff3cf;
+      background: rgba(31, 33, 28, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes scroll { to { transform: translateX(-100%); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 16px rgba(244,217,140,0.35); } }
+
+    @media (max-width: 420px) {
+      .hero { padding-top: 54px; }
+      .music-button { top: 44px; left: 14px; padding-right: 13px; }
+      .music-label { display: none; }
+      .avatar-wrap { width: 136px; height: 136px; }
+      .status { font-size: 13px; gap: 7px; }
+      main { padding-right: 15px; padding-left: 15px; }
+      .card { padding: 25px 18px; border-radius: 24px; }
+      .card-title { font-size: 20px; }
+      .store-row { gap: 13px; }
+      .store-row .icon-box { width: 65px; height: 65px; border-radius: 20px; }
+      .gold-button { min-height: 58px; font-size: 18px; }
+      .card-note { font-size: 12px; letter-spacing: 1px; }
+      .download-item { gap: 10px; padding: 14px 12px; }
+      .download-item .icon-box { width: 48px; height: 48px; }
+      .download-name { font-size: 16px; }
+      .download-button { padding: 8px 17px; }
+    }
+
+    .social-card .card-title { margin-bottom: 16px; }
+    .social-list { display: grid; gap: 12px; }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: rgba(8, 10, 14, 0.66);
+      border: 1px solid rgba(244, 217, 140, 0.18);
+      border-radius: 17px;
+    }
+
+    .social-icon { display: grid; flex: none; width: 42px; height: 42px; place-items: center; }
+    .kuaishou-icon { color: #ff6b2c; }
+    .qq-icon { color: #29a9ed; }
+    .social-info { flex: 1; min-width: 0; }
+    .social-name { margin: 0 0 5px; font-size: 16px; }
+    .social-id { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .copy-button { flex: none; min-height: 40px; padding: 8px 18px; font-size: 15px; border-radius: 14px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .notice-text { padding-left: 0; animation: none; }
+      .music-button.playing .music-icon { animation: none; }
+      .gold-button, .toast { transition: none; }
+    }
+
+    /* 紧凑比例，适配手机页面。 */
+    .hero { padding: 40px 20px 28px; }
+    .music-button { top: 34px; padding: 8px 14px 8px 9px; }
+    .music-icon { width: 30px; height: 30px; }
+    .avatar-wrap { width: 118px; height: 118px; margin-bottom: 20px; }
+    .avatar { border-width: 3px; }
+    .avatar span { font-size: 54px; }
+    h1 { font-size: 28px; letter-spacing: 4px; }
+    .subtitle { margin: 10px 0 24px; font-size: 14px; letter-spacing: 9px; text-indent: 9px; }
+    .status { font-size: 12px; }
+    main { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+    .notice { margin-bottom: 20px; padding: 9px 12px; }
+    .notice-label { padding: 4px 10px; font-size: 14px; }
+    .notice-text { font-size: 13px; }
+    .card { margin-bottom: 18px; padding: 22px 18px; border-radius: 22px; }
+    .card-title { margin-bottom: 20px; font-size: 20px; }
+    .store-row { gap: 14px; }
+    .store-row .icon-box { width: 64px; height: 64px; border-radius: 19px; }
+    .store-row .icon-box svg { width: 34px; height: 34px; }
+    .gold-button { min-height: 52px; padding: 11px 16px; font-size: 18px; border-radius: 16px; }
+    .copy-button { min-height: 40px; padding: 8px 18px; font-size: 15px; }
+    .card-note { margin-top: 18px; font-size: 12px; }
+    .download-item { gap: 12px; padding: 14px; }
+    .download-item .icon-box { width: 48px; height: 48px; }
+    .download-name { font-size: 16px; }
+    .download-button { min-height: 40px; padding: 8px 18px; font-size: 15px; }
+
+    @media (max-width: 420px) {
+      .hero { padding-top: 34px; }
+      .music-button { top: 28px; }
+      .avatar-wrap { width: 108px; height: 108px; }
+      h1 { font-size: 26px; }
+      .status { gap: 6px; font-size: 11px; }
+      .card { padding: 20px 14px; }
+      .card-title { font-size: 18px; }
+      .store-row .icon-box { width: 56px; height: 56px; }
+      .gold-button { min-height: 48px; font-size: 16px; }
+      .social-item { gap: 9px; padding: 12px 10px; }
+      .social-icon { width: 36px; height: 36px; }
+      .social-name { font-size: 15px; }
+      .social-id { font-size: 11px; }
+      .copy-button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <button class="music-button" id="musicButton" type="button" aria-label="播放或关闭背景音乐">
+        <span class="music-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>
+          </svg>
+        </span>
+        <span class="music-label" id="musicLabel">关闭</span>
+      </button>
+
+      <div class="avatar-wrap">
+        <div class="avatar" role="img" aria-label="小七神头像">
+          <img src="avatar.jpg" alt="" onerror="this.remove()">
+          <span aria-hidden="true">七</span>
+        </div>
+      </div>
+      <h1>小七神</h1>
+      <p class="subtitle">资源分享</p>
+      <div class="status">
+        <span class="status-dot"></span>
+        <span>状态：网页运行中</span>
+        <span class="divider">|</span>
+        <span>当前时间：<time id="clock">--:--:--</time></span>
+      </div>
+    </header>
+
+    <main>
+      <div class="notice">
+        <span class="notice-label">公告</span>
+        <div class="notice-window">
+          <span class="notice-text">本网站资源仅供学习，无不良引导</span>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="storeTitle">
+        <h2 class="card-title" id="storeTitle">付费项目 <span class="dot-separator">·</span> 官方店铺</h2>
+        <div class="store-row">
+          <div class="icon-box">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>
+            </svg>
+          </div>
+          <button class="gold-button" id="storeButton" type="button">立即进入店铺</button>
+        </div>
+        <p class="card-note">资源整理 · 持续更新 · 按需下载</p>
+      </section>
+
+      <section class="card" aria-labelledby="downloadTitle">
+        <h2 class="card-title download-title" id="downloadTitle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M20 17.6A4.5 4.5 0 0 0 17 9.2 6 6 0 0 0 5.5 10 4 4 0 0 0 4 18"/><path d="M12 11v9m-4-4 4 4 4-4"/>
+          </svg>
+          网盘下载
+        </h2>
+        <div class="download-item">
+          <div class="icon-box">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M7 18a5 5 0 1 1 1.3-9.8A6 6 0 0 1 20 10a4 4 0 0 1-1 8"/><path d="m9 14 3 3 3-3m-3 3V9"/>
+            </svg>
+          </div>
+          <div class="download-info">
+            <p class="download-name">公益文件</p>
+            <p class="download-desc">资源下载</p>
+          </div>
+          <button class="gold-button download-button" id="downloadButton" type="button">下载</button>
+        </div>
+      </section>
+
+      <section class="card social-card" aria-labelledby="socialTitle">
+        <h2 class="card-title download-title" id="socialTitle">联系与社群</h2>
+        <div class="social-list">
+          <div class="social-item">
+            <div class="social-icon kuaishou-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="5" width="12" height="12" rx="3"/><path d="m15 9 6-3v12l-6-3"/>
+              </svg>
+            </div>
+            <div class="social-info">
+              <p class="social-name">关注快手</p>
+              <p class="social-id">快手号：yxy976928587</p>
+            </div>
+            <button class="gold-button copy-button" type="button" data-copy="yxy976928587" data-label="快手号" data-app="快手">关注</button>
+          </div>
+
+          <div class="social-item">
+            <div class="social-icon qq-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8 11.5h.01m3.99 0h.01m3.99 0h.01"/>
+              </svg>
+            </div>
+            <div class="social-info">
+              <p class="social-name">点击进入售后群</p>
+              <p class="social-id">QQ群号：1125500428</p>
+            </div>
+            <button class="gold-button copy-button" type="button" data-copy="1125500428" data-label="售后群号" data-app="QQ">进群</button>
+          </div>
+
+          <div class="social-item">
+            <div class="social-icon qq-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8 11.5h.01m3.99 0h.01m3.99 0h.01"/>
+              </svg>
+            </div>
+            <div class="social-info">
+              <p class="social-name">点击进入一群</p>
+              <p class="social-id">QQ群号：626590854</p>
+            </div>
+            <button class="gold-button copy-button" type="button" data-copy="626590854" data-label="一群群号" data-app="QQ">进群</button>
+          </div>
+
+          <div class="social-item">
+            <div class="social-icon qq-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8 11.5h.01m3.99 0h.01m3.99 0h.01"/>
+              </svg>
+            </div>
+            <div class="social-info">
+              <p class="social-name">点击进入二群</p>
+              <p class="social-id">QQ群号：742684930</p>
+            </div>
+            <button class="gold-button copy-button" type="button" data-copy="742684930" data-label="二群群号" data-app="QQ">进群</button>
+          </div>
+
+          <div class="social-item">
+            <div class="social-icon qq-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8 11.5h.01m3.99 0h.01m3.99 0h.01"/>
+              </svg>
+            </div>
+            <div class="social-info">
+              <p class="social-name">点击进入三群</p>
+              <p class="social-id">QQ群号：1053201443</p>
+            </div>
+            <button class="gold-button copy-button" type="button" data-copy="1053201443" data-label="三群群号" data-app="QQ">进群</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>小七神 · 资源分享</footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // 在下方英文双引号内填写对应链接，例如 store: "https://example.com"。
+    const siteLinks = {
+      store: "https://shop.134c.cn/shop/BK2U8GD5",
+      download: "",
+      music: ""
+    };
+
+    const clock = document.getElementById("clock");
+    const toast = document.getElementById("toast");
+    const musicButton = document.getElementById("musicButton");
+    const musicLabel = document.getElementById("musicLabel");
+    let toastTimer;
+    let audio;
+
+    function updateClock() {
+      const now = new Date();
+      clock.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()]
+        .map(value => String(value).padStart(2, "0"))
+        .join(":");
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function openLink(type, label) {
+      const url = siteLinks[type].trim();
+      if (!url) {
+        showToast(label + "链接暂未设置");
+        return;
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    document.getElementById("storeButton").addEventListener("click", () => openLink("store", "店铺"));
+    document.getElementById("downloadButton").addEventListener("click", () => openLink("download", "下载"));
+
+    musicButton.addEventListener("click", async () => {
+      if (!siteLinks.music.trim()) {
+        showToast("背景音乐链接暂未设置");
+        return;
+      }
+
+      if (!audio) {
+        audio = new Audio(siteLinks.music.trim());
+        audio.loop = true;
+      }
+
+      if (audio.paused) {
+        try {
+          await audio.play();
+          musicButton.classList.add("playing");
+          musicLabel.textContent = "开启";
+        } catch {
+          showToast("音乐播放失败，请检查音频链接");
+        }
+      } else {
+        audio.pause();
+        musicButton.classList.remove("playing");
+        musicLabel.textContent = "关闭";
+      }
+    });
+
+    function legacyCopy(text) {
+      const input = document.createElement("textarea");
+      input.value = text;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      const copied = document.execCommand("copy");
+      input.remove();
+      if (!copied) throw new Error("copy failed");
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch {
+          // 浏览器拒绝剪贴板权限时，继续使用兼容方案。
+        }
+      }
+      legacyCopy(text);
+    }
+
+    document.querySelectorAll("[data-copy]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const number = button.dataset.copy;
+        try {
+          await copyText(number);
+          showToast(button.dataset.label + "已复制，请打开" + button.dataset.app + "搜索");
+        } catch {
+          showToast("请手动复制：" + number);
+        }
+      });
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
